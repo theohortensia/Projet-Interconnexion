@@ -18,6 +18,7 @@
 #include <manux/memoire.h>  // NULL
 #include <manux/kmalloc.h>  // NULL
 #include <manux/string.h>   // memcpy
+#include <manux/exclusion-mutuelle.h>
 
 MethodesFichier tubeMethodesFichier;
 
@@ -37,6 +38,7 @@ typedef struct _tube {
    uint8_t * donnees;   //< Pointeur sur la zone de données
    uint32_t  taille;          //< Nombre d'octets présents dans le tube
    uint32_t  indiceProchain ; //< Position de la prochaine insertion
+   ExclusionMutuelle verrou;  //< Protège taille, indiceProchain et donnees
 } Tube;
 
 /**
@@ -92,7 +94,10 @@ size_t tubeEcrire(Fichier * f, void * buffer, size_t nbOctets)
       return -EINVAL;
    }
    tube = f->iNoeud->prive;
-   
+
+   // Section critique : on modifie taille et indiceProchain
+   exclusionMutuelleEntrer(&tube->verrou);
+
    // On fait une boucle, car il est possible que l'on doive écrire en
    // deux fois si on est proche de la fin du tableau qui contient les
    // données.
@@ -116,9 +121,11 @@ size_t tubeEcrire(Fichier * f, void * buffer, size_t nbOctets)
       nbOctetsEcrits += n;
    } while (n > 0);
 
+   exclusionMutuelleSortir(&tube->verrou);
+
    printk_debug(DBG_KERNEL_TUBE, "out\n");
 
-   return nbOctetsEcrits;  
+   return nbOctetsEcrits;
 }
 
 static
@@ -137,6 +144,9 @@ size_t tubeLire(Fichier * f, void * buffer, size_t nbOctets)
       return -EINVAL;
    }
    tube = f->iNoeud->prive;
+
+   // Section critique : on modifie taille
+   exclusionMutuelleEntrer(&tube->verrou);
 
    do {
       // A partir de quel octet peut-on lire ?
@@ -164,9 +174,11 @@ size_t tubeLire(Fichier * f, void * buffer, size_t nbOctets)
       nbOctetsLus += n;
    } while (n > 0);
 
+   exclusionMutuelleSortir(&tube->verrou);
+
    printk_debug(DBG_KERNEL_TUBE, "out\n");
 
-   return nbOctetsLus;  
+   return nbOctetsLus;
 }
 
 /**
@@ -211,6 +223,9 @@ int sys_tube(ParametreAS as, int * fds)
    // Initialisation des compteurs
    tube->taille = 0;
    tube->indiceProchain = 0;
+
+   // Initialisation du verrou qui protège le tube
+   exclusionMutuelleInitialiser(&tube->verrou);
 
    // Création de l'iNoeud qui décrit le tube dans le système
    iNoeud = iNoeudCreer(tube, &tubeMethodesFichier);
