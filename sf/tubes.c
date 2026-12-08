@@ -11,13 +11,13 @@
  */
 #include <manux/tubes.h>
 #include <manux/debug.h>
-#include <manux/tache.h>    // tacheAjouterFichiers
-#include <manux/scheduler.h>// tacheEnCours
+#include <manux/tache.h>     // tacheAjouterFichiers
+#include <manux/scheduler.h> // tacheEnCours
 #include <manux/fichier.h>
-#include <manux/errno.h>    // ESUCCES
-#include <manux/memoire.h>  // NULL
-#include <manux/kmalloc.h>  // NULL
-#include <manux/string.h>   // memcpy
+#include <manux/errno.h>   // ESUCCES
+#include <manux/memoire.h> // NULL
+#include <manux/kmalloc.h> // NULL
+#include <manux/string.h>  // memcpy
 #include <manux/exclusion-mutuelle.h>
 
 MethodesFichier tubeMethodesFichier;
@@ -34,65 +34,64 @@ MethodesFichier tubeMethodesFichier;
 /**
  * @brief : Définition d'un tube
  */
-typedef struct _tube {
-   uint8_t * donnees;   //< Pointeur sur la zone de données
-   uint32_t  taille;          //< Nombre d'octets présents dans le tube
-   uint32_t  indiceProchain ; //< Position de la prochaine insertion
-   uint32_t  nbLecteurs;      //< Nombre de fichiers ouverts en lecture
-   uint32_t  nbEcrivains;     //< Nombre de fichiers ouverts en écriture
-   ExclusionMutuelle verrou;  //< Protège taille, indiceProchain, donnees et les compteurs
+typedef struct _tube
+{
+   uint8_t *donnees;         //< Pointeur sur la zone de données
+   uint32_t taille;          //< Nombre d'octets présents dans le tube
+   uint32_t indiceProchain;  //< Position de la prochaine insertion
+   uint32_t nbLecteurs;      //< Nombre de fichiers ouverts en lecture
+   uint32_t nbEcrivains;     //< Nombre de fichiers ouverts en écriture
+   ExclusionMutuelle verrou; //< Protège taille, indiceProchain, donnees et les compteurs
 } Tube;
 
 /**
-  * @brief Ouverture d'un tube en tant que Fichier
-  *
-  * Appelée à la création du tube, mais aussi lorsqu'un fichier est
-  * dupliqué (héritage des fichiers par une tâche fille, cf.
-  * fichierDupliquer) : on compte donc ainsi les lecteurs et écrivains.
-  */
-static
-int tubeOuvrir(INoeud * iNoeud, Fichier * f, uint16_t fanions, uint16_t mode)
+ * Ouverture d'un tube en tant que fichier
+ */
+static int tubeOuvrir(INoeud *iNoeud, Fichier *f, uint16_t fanions, uint16_t mode)
 {
-   Tube * tube = (Tube *) iNoeud->prive;
+   Tube *tube = (Tube *)iNoeud->prive;
    (void)mode;
 
    exclusionMutuelleEntrer(&tube->verrou);
-   if (fanions & O_RDONLY) {
+   if (fanions & O_RDONLY)
+   {
       tube->nbLecteurs++;
    }
-   if (fanions & O_WRONLY) {
+   if (fanions & O_WRONLY)
+   {
       tube->nbEcrivains++;
    }
    exclusionMutuelleSortir(&tube->verrou);
 
-   // f->prive sert de marqueur "fichier ouvert" (cf. tubeFermer)
+   // si f->prive est NULL, c'est que le fichier est fermé
    f->prive = tube;
 
    return ESUCCES;
 }
 
-/**
-  * @brief Fermeture d'un tube en tant que Fichier
+/*
+ Fermeture d'un tube en tant que fichier
   */
-static
-int tubeFermer(Fichier * f)
+static int tubeFermer(Fichier *f)
 {
-   Tube * tube = (Tube *) f->iNoeud->prive;
+   Tube *tube = (Tube *)f->iNoeud->prive;
 
    printk_debug(DBG_KERNEL_TUBE, "in\n");
 
-   // sys_fermer() ne libère pas l'emplacement du descripteur : un fichier
-   // fermé deux fois ne doit pas être décompté deux fois.
-   if (f->prive == NULL) {
+   // sys_fermer() ne libère pas l'emplacement du descripteur : un fichier fermé deux fois ne doit pas être décompte deux fois
+   if (f->prive == NULL)
+   {
       return EBADF;
    }
    f->prive = NULL;
 
    exclusionMutuelleEntrer(&tube->verrou);
-   if (f->fanions & O_RDONLY) {
+   if (f->fanions & O_RDONLY)
+   {
       tube->nbLecteurs--;
    }
-   if (f->fanions & O_WRONLY) {
+   if (f->fanions & O_WRONLY)
+   {
       tube->nbEcrivains--;
    }
    exclusionMutuelleSortir(&tube->verrou);
@@ -103,28 +102,29 @@ int tubeFermer(Fichier * f)
 /**
  * @brief Écriture dans un fichier
  */
-static
-size_t tubeEcrire(Fichier * f, void * buffer, size_t nbOctets)
+static size_t tubeEcrire(Fichier *f, void *buffer, size_t nbOctets)
 {
-   Tube *   tube;
+   Tube *tube;
    uint32_t n = 0;
    uint32_t nbOctetsEcrits = 0; // Le nombre d'octets déja écrits
 
    printk_debug(DBG_KERNEL_TUBE, "in\n");
-   
+
    // Peut-on décemment écrire dans le tube ?
-   if ((f == NULL) || (f->iNoeud == NULL) || (f->iNoeud->prive == NULL)) {
+   if ((f == NULL) || (f->iNoeud == NULL) || (f->iNoeud->prive == NULL))
+   {
       return -EINVAL;
    }
    tube = f->iNoeud->prive;
 
-   // Section critique : on modifie taille et indiceProchain
+   // on modifie taille et indiceProchain
    exclusionMutuelleEntrer(&tube->verrou);
 
    // On fait une boucle, car il est possible que l'on doive écrire en
    // deux fois si on est proche de la fin du tableau qui contient les
    // données.
-   do {
+   do
+   {
       // On n'écrit ni plus que ce qui est demandé, ni plus que ce
       // qu'on peut
       n = MIN(nbOctets - nbOctetsEcrits, MANUX_TUBE_CAPACITE - tube->taille);
@@ -138,7 +138,7 @@ size_t tubeEcrire(Fichier * f, void * buffer, size_t nbOctets)
 
       tube->indiceProchain = (tube->indiceProchain + n) % MANUX_TUBE_CAPACITE;
       tube->taille += n;
-      
+
       buffer += n;
 
       nbOctetsEcrits += n;
@@ -151,47 +151,47 @@ size_t tubeEcrire(Fichier * f, void * buffer, size_t nbOctets)
    return nbOctetsEcrits;
 }
 
-static
-size_t tubeLire(Fichier * f, void * buffer, size_t nbOctets)
+static size_t tubeLire(Fichier *f, void *buffer, size_t nbOctets)
 {
-   Tube * tube;
+   Tube *tube;
    int n = 0;
    int nbOctetsLus = 0;
    int indicePremier;
-   
+
    printk_debug(DBG_KERNEL_TUBE, "in\n");
 
    // Peut-on décemment lire dans le tube ? (note : les deux premières
    // conditions sont assurées par l'appelant (fichierLire) a priori
-   if ((f == NULL) || (f->iNoeud == NULL) || (f->iNoeud->prive == NULL)) {
+   if ((f == NULL) || (f->iNoeud == NULL) || (f->iNoeud->prive == NULL))
+   {
       return -EINVAL;
    }
    tube = f->iNoeud->prive;
 
-   // Section critique : on modifie taille
+   // A nouveau on modifie taille
    exclusionMutuelleEntrer(&tube->verrou);
 
-   do {
+   do
+   {
       // A partir de quel octet peut-on lire ?
-      indicePremier = (tube->indiceProchain + MANUX_TUBE_CAPACITE - tube->taille)
-	%MANUX_TUBE_CAPACITE;
+      indicePremier = (tube->indiceProchain + MANUX_TUBE_CAPACITE - tube->taille) % MANUX_TUBE_CAPACITE;
 
       // On ne lit ni plus que ce qui est demandé, ni plus que ce
       // qu'on a
       n = MIN(nbOctets - nbOctetsLus, tube->taille);
-      
+
       // On ne doit pas aller lire au delà du buffer
       n = MIN(n, (MANUX_TUBE_CAPACITE - indicePremier));
 
-      printk_debug(DBG_KERNEL_TUBE,"Je vais lire %d\n", n);
-      
+      printk_debug(DBG_KERNEL_TUBE, "Je vais lire %d\n", n);
+
       // On peut donc copier n octets dans le buffer à partir de la
       // position courante, sans risque de déborder
       memcpy(buffer, tube->donnees + indicePremier, n);
 
       indicePremier = (indicePremier + n) % MANUX_TUBE_CAPACITE;
       tube->taille -= n;
-      
+
       buffer += n;
 
       nbOctetsLus += n;
@@ -209,11 +209,10 @@ size_t tubeLire(Fichier * f, void * buffer, size_t nbOctets)
  * comme un fichier
  */
 MethodesFichier tubeMethodesFichier = {
-   .ouvrir = tubeOuvrir,
-   .fermer = tubeFermer,
-   .ecrire = tubeEcrire,
-   .lire = tubeLire
-};
+    .ouvrir = tubeOuvrir,
+    .fermer = tubeFermer,
+    .ecrire = tubeEcrire,
+    .lire = tubeLire};
 
 #ifdef MANUX_APPELS_SYSTEME
 /**
@@ -221,25 +220,27 @@ MethodesFichier tubeMethodesFichier = {
  *
  * On va créer un iNoeud décrivant le tube (une structure en mémoire)
  * puis deux descripteurs de fichiers, l'un pour écrire, l'autre pour
- * lire. 
+ * lire.
  */
-int sys_tube(ParametreAS as, int * fds)
+int sys_tube(ParametreAS as, int *fds)
 {
-   INoeud  * iNoeud;
-   Fichier * fichiers[2];
-   Tube    * tube;
-   (void) as;
-   
+   INoeud *iNoeud;
+   Fichier *fichiers[2];
+   Tube *tube;
+   (void)as;
+
    printk_debug(DBG_KERNEL_TUBE, "Creation d'un tube (lire = 0x%x) ...\n", tubeLire);
 
    // Création de la structure
    tube = kmalloc(sizeof(Tube));
-   if (tube == NULL) {
+   if (tube == NULL)
+   {
       return ENOMEM;
    }
-     
+
    // Alocation de la mémoire tampon du tube
-   if ((tube->donnees = allouerPage()) == NULL) {
+   if ((tube->donnees = allouerPage()) == NULL)
+   {
       return ENOMEM;
    }
 
@@ -263,7 +264,8 @@ int sys_tube(ParametreAS as, int * fds)
    fichiers[1] = fichierCreer(iNoeud, O_WRONLY, 0);
 
    // On ajoute les fichiers à la tâche
-   if (tacheAjouterFichiers(tacheEnCours, 2, fichiers, fds) != 2 ) {
+   if (tacheAjouterFichiers(tacheEnCours, 2, fichiers, fds) != 2)
+   {
       return ENOMEM;
    }
 
@@ -273,4 +275,3 @@ int sys_tube(ParametreAS as, int * fds)
    return ESUCCES;
 }
 #endif
-
