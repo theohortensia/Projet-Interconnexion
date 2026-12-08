@@ -38,41 +38,64 @@ typedef struct _tube {
    uint8_t * donnees;   //< Pointeur sur la zone de données
    uint32_t  taille;          //< Nombre d'octets présents dans le tube
    uint32_t  indiceProchain ; //< Position de la prochaine insertion
-   ExclusionMutuelle verrou;  //< Protège taille, indiceProchain et donnees
+   uint32_t  nbLecteurs;      //< Nombre de fichiers ouverts en lecture
+   uint32_t  nbEcrivains;     //< Nombre de fichiers ouverts en écriture
+   ExclusionMutuelle verrou;  //< Protège taille, indiceProchain, donnees et les compteurs
 } Tube;
 
 /**
-  * @brief Ouverture d'un tube en tant que Fichier 
+  * @brief Ouverture d'un tube en tant que Fichier
+  *
+  * Appelée à la création du tube, mais aussi lorsqu'un fichier est
+  * dupliqué (héritage des fichiers par une tâche fille, cf.
+  * fichierDupliquer) : on compte donc ainsi les lecteurs et écrivains.
   */
 static
 int tubeOuvrir(INoeud * iNoeud, Fichier * f, uint16_t fanions, uint16_t mode)
 {
-   Tube * tube = (Tube *) f->iNoeud->prive;
-   (void)iNoeud;
+   Tube * tube = (Tube *) iNoeud->prive;
    (void)mode;
-   
+
+   exclusionMutuelleEntrer(&tube->verrou);
    if (fanions & O_RDONLY) {
+      tube->nbLecteurs++;
    }
    if (fanions & O_WRONLY) {
+      tube->nbEcrivains++;
    }
+   exclusionMutuelleSortir(&tube->verrou);
 
-   f->prive = NULL;
+   // f->prive sert de marqueur "fichier ouvert" (cf. tubeFermer)
+   f->prive = tube;
 
    return ESUCCES;
 }
 
 /**
-  * @brief Fermeture d'un tube en tant que Fichier 
+  * @brief Fermeture d'un tube en tant que Fichier
   */
 static
 int tubeFermer(Fichier * f)
 {
+   Tube * tube = (Tube *) f->iNoeud->prive;
 
    printk_debug(DBG_KERNEL_TUBE, "in\n");
-   Tube * tube = (Tube *) f->iNoeud->prive;
-   
-   if (f->fanions & O_RDONLY) {
+
+   // sys_fermer() ne libère pas l'emplacement du descripteur : un fichier
+   // fermé deux fois ne doit pas être décompté deux fois.
+   if (f->prive == NULL) {
+      return EBADF;
    }
+   f->prive = NULL;
+
+   exclusionMutuelleEntrer(&tube->verrou);
+   if (f->fanions & O_RDONLY) {
+      tube->nbLecteurs--;
+   }
+   if (f->fanions & O_WRONLY) {
+      tube->nbEcrivains--;
+   }
+   exclusionMutuelleSortir(&tube->verrou);
 
    return ESUCCES;
 }
@@ -223,8 +246,11 @@ int sys_tube(ParametreAS as, int * fds)
    // Initialisation des compteurs
    tube->taille = 0;
    tube->indiceProchain = 0;
+   tube->nbLecteurs = 0;
+   tube->nbEcrivains = 0;
 
-   // Initialisation du verrou qui protège le tube
+   // Initialisation du verrou qui protège le tube. Doit être fait avant
+   // la création des fichiers car leur ouverture utilise le verrou.
    exclusionMutuelleInitialiser(&tube->verrou);
 
    // Création de l'iNoeud qui décrit le tube dans le système
