@@ -17,7 +17,7 @@ iptables -t nat -A POSTROUTING -s 10.10.0.0/16 -o eth0 -j MASQUERADE
 # Pare-feu entre les zones (FAI = eth0, DMZ = eth1, employes = eth2)
 iptables -P FORWARD DROP
 iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-iptables -A FORWARD -p icmp -j ACCEPT
+iptables -A FORWARD ! -o eth2 -p icmp -j ACCEPT                       # ping vers DMZ/Internet, jamais vers les employes
 iptables -A FORWARD -i eth2 -j ACCEPT                                 # employes -> partout
 iptables -A FORWARD -i eth1 -o eth0 -j ACCEPT                         # DMZ -> Internet
 iptables -A FORWARD -o eth1 -p tcp --dport 80 -d 120.0.165.3 -j ACCEPT    # web

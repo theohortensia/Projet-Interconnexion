@@ -37,4 +37,4 @@ Privé : 192.168.1.0/24 derrière chaque box ; entreprise 10 en 10.10.0.0/16
 
 ## Avancement
 
-Voir [`lab-as10/README.md`](../lab-as10/README.md) : cœur OSPF, BGP avec un AS 13 simulé, box et site principal sont faits et testés (`verif.sh`, 17 tests).
+Voir [`lab-as10/README.md`](../lab-as10/README.md) : cœur OSPF, BGP avec un AS 13 simulé, box et site principal sont faits et testés (`verif.sh`, 20 tests).

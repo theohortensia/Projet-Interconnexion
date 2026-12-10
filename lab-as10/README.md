@@ -9,7 +9,7 @@ Ce lab fait tourner, sur un seul PC, le cœur de l'AS 10 et ses premiers clients
 cd lab-as10
 kathara lstart --noterminals    # ~20 s
 sleep 30                        # le temps qu'OSPF, BGP et les DHCP se mettent en place
-./verif.sh                      # 17 tests, doit finir par "17 OK, 0 KO"
+./verif.sh                      # 20 tests, doit finir par "20 OK, 0 KO"
 kathara lclean                  # pour tout arrêter
 ```
 
@@ -76,7 +76,7 @@ kathara exec as10_r_acc_part -- ip link set eth0 up
 # Entreprise : DNS interne, intranet, et pare-feu (l'extérieur ne voit pas les employés)
 kathara exec ent10_pc1 -- curl -s http://intranet.entreprise10.fr
 kathara exec as13_pc -- curl -s http://120.0.165.3
-kathara exec as13_pc -- ping -c1 -W2 10.10.10.100      # doit échouer
+./verif.sh   # section 4 : depuis le FAI, la DMZ répond mais les employés non (ping et TCP)
 ```
 
 ## Organisation des fichiers
