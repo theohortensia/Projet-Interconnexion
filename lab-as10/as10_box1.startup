@@ -1,0 +1,21 @@
+# Box du particulier : aucune config manuelle cote client, tout passe par DHCP
+# 1) WAN : la box demande son adresse au FAI
+dhclient -v eth0
+# 2) LAN : la box est passerelle et serveur DHCP pour la maison
+ip address add 192.168.1.1/24 dev eth1
+DNS_FAI=$(awk '/^nameserver/{print $2; exit}' /etc/resolv.conf)
+dnsmasq --port=0 --interface=eth1 --bind-interfaces \
+  --dhcp-range=192.168.1.100,192.168.1.200,255.255.255.0,12h \
+  --dhcp-option=option:router,192.168.1.1 \
+  --dhcp-option=option:dns-server,${DNS_FAI:-120.0.160.66}
+# 3) NAT : toute la maison sort avec l'adresse publique de la box
+iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+# 4) Pare-feu : rien n'entre sans avoir ete demande depuis la maison
+iptables -P INPUT DROP
+iptables -P FORWARD DROP
+iptables -A INPUT -i lo -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -p icmp -j ACCEPT
+iptables -A INPUT -i eth1 -p udp --dport 67 -j ACCEPT
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -i eth1 -o eth0 -j ACCEPT

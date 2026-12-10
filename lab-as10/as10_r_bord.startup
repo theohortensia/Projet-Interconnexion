@@ -1,0 +1,5 @@
+# Routeur de bord de l'AS 10 : eBGP vers les AS voisins + OSPF vers l'interieur
+ip address add 120.0.160.1/32 dev lo
+ip address add 120.0.160.17/30 dev eth0     # lien vers r_coeur
+ip address add 120.0.161.1/30 dev eth1      # lien d'interco vers l'AS 13
+systemctl start frr

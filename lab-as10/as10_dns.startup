@@ -1,0 +1,4 @@
+# DNS du FAI : resolveur pour les clients + zone as10.net
+ip address add 120.0.160.66/27 dev eth0
+ip route add default via 120.0.160.65
+systemctl start named

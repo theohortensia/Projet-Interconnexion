@@ -1,0 +1,6 @@
+# Routeur d'acces des particuliers
+ip address add 120.0.160.3/32 dev lo
+ip address add 120.0.160.22/30 dev eth0     # vers r_coeur
+ip address add 120.0.160.29/30 dev eth1     # lien de secours vers r_acc_ent
+ip address add 120.0.162.1/24 dev eth2      # reseau de collecte (WAN des box)
+systemctl start frr

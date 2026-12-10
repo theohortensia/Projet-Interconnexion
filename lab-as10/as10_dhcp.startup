@@ -1,0 +1,9 @@
+# DHCP du FAI : donne aux box une adresse publique, la passerelle et le DNS du FAI
+ip address add 120.0.162.2/24 dev eth0
+ip route add default via 120.0.162.1
+# port=0 : dnsmasq ne fait que du DHCP, pas de DNS
+dnsmasq --port=0 --interface=eth0 --bind-interfaces \
+  --dhcp-range=120.0.162.100,120.0.162.250,255.255.255.0,1h \
+  --dhcp-option=option:router,120.0.162.1 \
+  --dhcp-option=option:dns-server,120.0.160.66 \
+  --log-dhcp --log-facility=/var/log/dnsmasq.log

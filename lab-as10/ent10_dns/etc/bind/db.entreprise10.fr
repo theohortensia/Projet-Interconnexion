@@ -1,0 +1,7 @@
+$TTL 300
+@        IN SOA ns.entreprise10.fr. admin.entreprise10.fr. ( 1 3600 600 86400 300 )
+         IN NS  ns.entreprise10.fr.
+ns       IN A   120.0.165.2
+routeur  IN A   120.0.165.1
+www      IN A   120.0.165.3
+intranet IN CNAME www

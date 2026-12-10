@@ -1,0 +1,4 @@
+# AS 13 SIMULE : sert a tester notre BGP avant l'interconnexion avec le vrai groupe R5
+ip address add 120.0.161.2/30 dev eth0
+ip address add 120.0.208.1/24 dev eth1
+systemctl start frr

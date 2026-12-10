@@ -1,0 +1,7 @@
+# Coeur OSPF de l'AS 10
+ip address add 120.0.160.2/32 dev lo
+ip address add 120.0.160.18/30 dev eth0     # vers r_bord
+ip address add 120.0.160.21/30 dev eth1     # vers r_acc_part
+ip address add 120.0.160.25/30 dev eth2     # vers r_acc_ent
+ip address add 120.0.160.65/27 dev eth3     # LAN services du FAI
+systemctl start frr

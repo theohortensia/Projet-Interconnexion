@@ -1,0 +1,6 @@
+# Routeur d'acces des entreprises
+ip address add 120.0.160.4/32 dev lo
+ip address add 120.0.160.26/30 dev eth0     # vers r_coeur
+ip address add 120.0.160.30/30 dev eth1     # lien de secours vers r_acc_part
+ip address add 120.0.164.1/30 dev eth2      # lien vers le site principal de l'entreprise 10
+systemctl start frr

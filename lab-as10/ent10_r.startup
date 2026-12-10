@@ -1,0 +1,32 @@
+# Routeur du site principal de l'entreprise 10 : passerelle, pare-feu, NAT, DHCP employes
+ip address add 120.0.164.2/30 dev eth0      # lien vers le FAI (r_acc_ent)
+ip address add 120.0.165.1/26 dev eth1      # DMZ (adresses publiques)
+ip address add 10.10.10.1/24 dev eth2       # employes (adresses privees)
+ip route add default via 120.0.164.1
+
+# DHCP des postes employes
+dnsmasq --port=0 --interface=eth2 --bind-interfaces \
+  --dhcp-range=10.10.10.100,10.10.10.200,255.255.255.0,12h \
+  --dhcp-option=option:router,10.10.10.1 \
+  --dhcp-option=option:dns-server,120.0.165.2 \
+  --dhcp-option=option:domain-name,entreprise10.fr
+
+# NAT : les employes sortent avec l'adresse publique du routeur
+iptables -t nat -A POSTROUTING -s 10.10.0.0/16 -o eth0 -j MASQUERADE
+
+# Pare-feu entre les zones (FAI = eth0, DMZ = eth1, employes = eth2)
+iptables -P FORWARD DROP
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -p icmp -j ACCEPT
+iptables -A FORWARD -i eth2 -j ACCEPT                                 # employes -> partout
+iptables -A FORWARD -i eth1 -o eth0 -j ACCEPT                         # DMZ -> Internet
+iptables -A FORWARD -o eth1 -p tcp --dport 80 -d 120.0.165.3 -j ACCEPT    # web
+iptables -A FORWARD -o eth1 -p udp --dport 53 -d 120.0.165.2 -j ACCEPT    # DNS
+iptables -A FORWARD -o eth1 -p tcp --dport 53 -d 120.0.165.2 -j ACCEPT
+# Rien ne peut entrer vers les employes depuis l'exterieur (pas de regle = DROP)
+
+iptables -P INPUT DROP
+iptables -A INPUT -i lo -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -p icmp -j ACCEPT
+iptables -A INPUT -i eth2 -p udp --dport 67 -j ACCEPT

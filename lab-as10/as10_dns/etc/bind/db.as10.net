@@ -1,0 +1,7 @@
+$TTL 300
+@       IN SOA ns.as10.net. admin.as10.net. ( 1 3600 600 86400 300 )
+        IN NS  ns.as10.net.
+ns      IN A   120.0.160.66
+dns     IN A   120.0.160.66
+bord    IN A   120.0.160.1
+coeur   IN A   120.0.160.2

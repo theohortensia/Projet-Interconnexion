@@ -1,0 +1,2 @@
+# PC de la maison : configuration automatique par la box
+dhclient -v eth0

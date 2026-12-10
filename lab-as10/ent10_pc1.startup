@@ -1,0 +1,2 @@
+# Poste employe : adresse, passerelle et DNS donnes par le routeur du site
+dhclient -v eth0
