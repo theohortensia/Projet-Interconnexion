@@ -52,7 +52,27 @@ Sous Windows/macOS : fichiers en fins de ligne **LF** (pas CRLF), sinon les `.st
 | ent10_pc1 | Poste employé en DHCP | 10.10.10.x |
 | as13_r_bord, as13_pc | **AS 13 simulé** pour tester BGP sans le groupe R5 | 120.0.161.2, 120.0.208.0/24 |
 
-## À montrer pendant l'évaluation
+## Démo pour l'évaluation (`demo.sh`)
+
+```bash
+kathara lstart --noterminals && sleep 30
+./demo.sh          # une étape à la fois : Entrée pour passer à la suivante
+./demo.sh --auto   # tout d'un coup, pour répéter avant l'oral
+```
+
+9 étapes, chacune précédée d'une phrase à dire à l'oral :
+
+1. OSPF : les 3 voisins de r_coeur en Full et les routes apprises.
+2. BGP : la session avec l'AS 13 ; on n'annonce que 120.0.160.0/20.
+3. Box sans configuration : adresses reçues par DHCP (box et PC).
+4. Le PC de la maison ping l'AS 13, avec un traceroute à travers tout l'AS.
+5. DNS : le PC résout et ouvre intranet.entreprise10.fr.
+6. L'employé de l'entreprise : DHCP, ping de la DMZ et d'Internet, intranet.
+7. Depuis l'AS 13 : ping et page web de la DMZ.
+8. Pare-feu : depuis le FAI, la DMZ répond mais pas l'employé ni le PC de la maison.
+9. Panne : on coupe un lien, OSPF repasse par le lien de secours, puis on le remet.
+
+## Commandes utiles une par une
 
 ```bash
 # OSPF : voisins et routes apprises
