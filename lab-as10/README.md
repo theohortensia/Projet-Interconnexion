@@ -52,7 +52,9 @@ Sous Windows/macOS : fichiers en fins de ligne **LF** (pas CRLF), sinon les `.st
 | ent10_pc1 | Poste employé en DHCP | 10.10.10.x |
 | as13_r_bord, as13_pc | **AS 13 simulé** pour tester BGP sans le groupe R5 | 120.0.161.2, 120.0.208.0/24 |
 
-## Démo pour l'évaluation (`demo.sh`)
+## Démo pour l'évaluation
+
+Démo à la main : suivre [`DEMO.md`](DEMO.md) (commandes, résultats attendus, phrases à dire). Version automatique :
 
 ```bash
 kathara lstart --noterminals && sleep 30
