@@ -1,0 +1,101 @@
+digraph topologie {
+  graph [rankdir=TB, newrank=true, fontname="DejaVu Sans", fontsize=20, labelloc=t, label="Lab Kathará AS 10 (groupe R4) — topologie générée depuis lab.conf\n ", nodesep=0.5, ranksep=0.7, pad=0.3, bgcolor=white];
+  node [fontname="DejaVu Sans", fontsize=12];
+  edge [fontname="DejaVu Sans", fontsize=10, color="#555555", penwidth=1.6, dir=none];
+  subgraph cluster_as10 {
+    label="AS 10 — FAI du groupe R4 · 120.0.160.0/20 · OSPF zone 0"; style="rounded,filled"; fillcolor="#eef4fb"; color="#999999"; fontsize=15;
+    "as10_r_bord" [label="as10_r_bord\nlo 120.0.160.1", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "as10_r_coeur" [label="as10_r_coeur\nlo 120.0.160.2", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "as10_r_acc_part" [label="as10_r_acc_part\nlo 120.0.160.3", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "as10_r_acc_ent" [label="as10_r_acc_ent\nlo 120.0.160.4", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "as10_dns" [label="as10_dns", shape=component, style=filled, fillcolor="#2e8b57", fontcolor=white, color="#2e8b57"];
+    "as10_dhcp" [label="as10_dhcp", shape=component, style=filled, fillcolor="#2e8b57", fontcolor=white, color="#2e8b57"];
+    "as10_box1" [label="as10_box1", shape=box3d, style=filled, fillcolor="#7b4fb0", fontcolor=white, color="#7b4fb0"];
+    "as10_pc1" [label="as10_pc1", shape=box, style=filled, fillcolor="#6b7280", fontcolor=white, color="#6b7280"];
+    "cd_as10_bc" [label="as10_bc\n120.0.160.16/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_cp" [label="as10_cp\n120.0.160.20/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_ce" [label="as10_ce\n120.0.160.24/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_svc" [label="as10_svc\n120.0.160.64/27", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_pe" [label="as10_pe\n120.0.160.28/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_collecte" [label="as10_collecte\n120.0.162.0/24", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_as10_maison1" [label="as10_maison1\n192.168.1.0/24", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+  }
+  subgraph cluster_ent10 {
+    label="Entreprise 10 — site principal"; style="rounded,filled"; fillcolor="#fdf3e7"; color="#999999"; fontsize=15;
+    "ent10_r" [label="ent10_r", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "ent10_dns" [label="ent10_dns", shape=component, style=filled, fillcolor="#2e8b57", fontcolor=white, color="#2e8b57"];
+    "ent10_web" [label="ent10_web", shape=component, style=filled, fillcolor="#2e8b57", fontcolor=white, color="#2e8b57"];
+    "ent10_pc1" [label="ent10_pc1", shape=box, style=filled, fillcolor="#6b7280", fontcolor=white, color="#6b7280"];
+    "cd_ent10_dmz" [label="ent10_dmz\n120.0.165.0/26", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "cd_ent10_users" [label="ent10_users\n10.10.10.0/24", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+  }
+  subgraph cluster_as13 {
+    label="AS 13 simulé (en attendant le groupe R5)"; style="rounded,filled"; fillcolor="#f1f1f1"; color="#999999"; fontsize=15;
+    "as13_r_bord" [label="as13_r_bord", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "as13_pc" [label="as13_pc", shape=box, style=filled, fillcolor="#6b7280", fontcolor=white, color="#6b7280"];
+    "cd_as13_lan" [label="as13_lan\n120.0.208.0/24", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+  }
+  "cd_ix_10_13" [label="ix_10_13\n120.0.161.0/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+  "cd_as10_ent_p" [label="as10_ent_p\n120.0.164.0/30", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+  "as10_r_bord" -> "cd_as10_bc" [label="eth0
+120.0.160.17"];
+  "cd_as10_bc" -> "as10_r_coeur" [label="eth0
+120.0.160.18"];
+  "cd_ix_10_13" -> "as10_r_bord" [label="eth1
+120.0.161.1"];
+  "as13_r_bord" -> "cd_ix_10_13" [label="eth0
+120.0.161.2"];
+  "as10_r_coeur" -> "cd_as10_cp" [label="eth1
+120.0.160.21"];
+  "cd_as10_cp" -> "as10_r_acc_part" [label="eth0
+120.0.160.22"];
+  "as10_r_coeur" -> "cd_as10_ce" [label="eth2
+120.0.160.25"];
+  "cd_as10_ce" -> "as10_r_acc_ent" [label="eth0
+120.0.160.26"];
+  "as10_r_coeur" -> "cd_as10_svc" [label="eth3
+120.0.160.65"];
+  "cd_as10_svc" -> "as10_dns" [label="eth0
+120.0.160.66"];
+  "as10_r_acc_part" -> "cd_as10_pe" [label="eth1
+120.0.160.29"];
+  "as10_r_acc_ent" -> "cd_as10_pe" [label="eth1
+120.0.160.30"];
+  "as10_r_acc_part" -> "cd_as10_collecte" [label="eth2
+120.0.162.1"];
+  "cd_as10_collecte" -> "as10_dhcp" [label="eth0
+120.0.162.2"];
+  "cd_as10_collecte" -> "as10_box1" [label="eth0
+(DHCP)"];
+  "as10_r_acc_ent" -> "cd_as10_ent_p" [label="eth2
+120.0.164.1"];
+  "cd_as10_ent_p" -> "ent10_r" [label="eth0
+120.0.164.2"];
+  "as10_box1" -> "cd_as10_maison1" [label="eth1
+192.168.1.1"];
+  "cd_as10_maison1" -> "as10_pc1" [label="eth0
+(DHCP)"];
+  "ent10_r" -> "cd_ent10_dmz" [label="eth1
+120.0.165.1"];
+  "cd_ent10_dmz" -> "ent10_dns" [label="eth0
+120.0.165.2"];
+  "cd_ent10_dmz" -> "ent10_web" [label="eth0
+120.0.165.3"];
+  "ent10_r" -> "cd_ent10_users" [label="eth2
+10.10.10.1"];
+  "cd_ent10_users" -> "ent10_pc1" [label="eth0
+(DHCP)"];
+  "cd_as13_lan" -> "as13_r_bord" [label="eth1
+120.0.208.1"];
+  "as13_pc" -> "cd_as13_lan" [label="eth0
+120.0.208.10"];
+  subgraph cluster_legende {
+    label="Légende"; style=rounded; color="#999999"; fontsize=13;
+    "leg_routeur" [label="routeur", shape=box3d, style=filled, fillcolor="#2f6db5", fontcolor=white, color="#2f6db5"];
+    "leg_box" [label="box", shape=box3d, style=filled, fillcolor="#7b4fb0", fontcolor=white, color="#7b4fb0"];
+    "leg_serveur" [label="serveur", shape=component, style=filled, fillcolor="#2e8b57", fontcolor=white, color="#2e8b57"];
+    "leg_pc" [label="pc", shape=box, style=filled, fillcolor="#6b7280", fontcolor=white, color="#6b7280"];
+    "leg_cd" [label="domaine de collision\nsous-réseau", shape=ellipse, style="filled,dashed", fillcolor="#fff8c4", color="#b59f00", fontsize=10];
+    "leg_routeur" -> "leg_box" -> "leg_serveur" -> "leg_pc" -> "leg_cd" [style=invis];
+  }
+}

@@ -17,6 +17,8 @@ Sous Windows/macOS : fichiers en fins de ligne **LF** (pas CRLF), sinon les `.st
 
 ## Ce qui tourne
 
+Schéma généré depuis `lab.conf` : [`docs/topologie.png`](../docs/topologie.png) (et `.svg`). Pour le régénérer après une modif du lab : `python3 lab-as10/topologie.py` (nécessite Graphviz, `sudo apt install graphviz`).
+
 ```
                     AS 13 simulé (120.0.208.0/20)
                     as13_pc ── as13_r_bord
